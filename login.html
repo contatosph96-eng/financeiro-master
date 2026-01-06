@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Financeiro Master</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <div class="logo-login">
+            <i class="ph ph-bank" style="font-size: 4rem; color: var(--primary);"></i>
+            <h2>Financeiro Master</h2>
+        </div>
+        <form id="loginForm">
+            <div class="input-group">
+                <label>Usuário</label>
+                <input type="text" id="username" required placeholder="Digite seu usuário">
+            </div>
+            <div class="input-group">
+                <label>Senha</label>
+                <input type="password" id="password" required placeholder="Digite sua senha">
+            </div>
+            <button type="submit" class="btn-primary">Acessar Sistema</button>
+        </form>
+        <p id="loginError" style="color: var(--red); text-align: center; margin-top: 15px; display: none;"></p>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

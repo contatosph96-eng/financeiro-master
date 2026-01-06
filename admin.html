@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Financeiro Master</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="ph ph-shield-check"></i>
+                <h2>Admin</h2>
+            </div>
+            <nav>
+                <button class="nav-btn active"><i class="ph ph-users"></i> Clientes</button>
+                <button class="nav-btn logout-btn" onclick="logout()"><i class="ph ph-sign-out"></i> Sair</button>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <header>
+                <h1>Gestão de Clientes</h1>
+                <button class="btn-primary" onclick="openModal('modalNewUser')">+ Novo Cliente</button>
+            </header>
+
+            <div class="panel">
+                <table class="full-table">
+                    <thead>
+                        <tr>
+                            <th>Usuário</th>
+                            <th>Senha</th>
+                            <th>Vencimento</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminTableBody"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <div id="modalNewUser" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modalNewUser')">&times;</span>
+            <h2>Novo Cliente</h2>
+            <form id="formNewUser">
+                <div class="input-group"><label>Login</label><input type="text" id="newUsername" required></div>
+                <div class="input-group"><label>Senha</label><input type="text" id="newPassword" required></div>
+                <button type="submit" class="btn-primary">Criar (30 Dias)</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalEditUser" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="window.closeModal('modalEditUser')">&times;</span>
+            <h2>Editar Cliente</h2>
+            <form id="formEditUser">
+                <input type="hidden" id="editUserId">
+                <div class="input-group">
+                    <label>Novo Login</label>
+                    <input type="text" id="editUsername" required>
+                </div>
+                <div class="input-group">
+                    <label>Nova Senha</label>
+                    <input type="text" id="editPassword" required>
+                </div>
+                <button type="submit" class="btn-primary">Salvar Alterações</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        if(localStorage.getItem('fin_session') !== 'admin') window.location.href = 'login.html';
+        if(typeof renderAdminPanel === 'function') renderAdminPanel();
+    </script>
+</body>
+</html>

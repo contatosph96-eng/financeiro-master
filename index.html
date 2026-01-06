@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financeiro Master</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="ph ph-bank"></i>
+                <h2>Finanças</h2>
+            </div>
+            <nav>
+                <button class="nav-btn active" onclick="showView('dashboard')"><i class="ph ph-squares-four"></i> Visão Geral</button>
+                <button class="nav-btn" onclick="showView('entradas')"><i class="ph ph-trend-up"></i> Entradas</button>
+                <button class="nav-btn" onclick="showView('saidas')"><i class="ph ph-trend-down"></i> Saídas</button>
+                <button class="nav-btn" onclick="showView('boletos')"><i class="ph ph-barcode"></i> Boletos</button>
+                <button class="nav-btn" onclick="showView('cartoes')"><i class="ph ph-credit-card"></i> Cartões</button>
+                <button class="nav-btn" onclick="showView('investimentos')"><i class="ph ph-chart-line-up"></i> Investimentos</button>
+                <button class="nav-btn" onclick="showView('sobre')"><i class="ph ph-info"></i> Sobre</button>
+                <button class="nav-btn logout-btn" onclick="logout()"><i class="ph ph-sign-out"></i> Sair</button>
+            </nav>
+        </aside>
+
+        <main class="content">
+            
+            <section id="view-dashboard" class="view active">
+                <header>
+                    <div class="header-left"><h1>Dashboard <small id="userWelcome"></small></h1></div>
+                    <button class="btn-primary" onclick="openTransactionModal()">+ Nova Transação</button>
+                </header>
+
+                <div class="month-selector dashboard-selector">
+                    <button onclick="changeDashboardMonth(-1)"><i class="ph ph-caret-left"></i></button>
+                    <span id="dashMonthLabel">Janeiro 2026</span>
+                    <button onclick="changeDashboardMonth(1)"><i class="ph ph-caret-right"></i></button>
+                </div>
+
+                <div class="cards-grid four-cols">
+                    <div class="card income"><span>Entradas</span><h3 id="dashEntradas">R$ 0,00</h3></div>
+                    <div class="card expense"><span>Saídas (Pagas)</span><h3 id="dashSaidas">R$ 0,00</h3></div>
+                    <div class="card invest"><span>Investido</span><h3 id="dashInvest">R$ 0,00</h3></div>
+                    <div class="card balance"><span>Balanço</span><h3 id="dashSaldo">R$ 0,00</h3></div>
+                </div>
+
+                <div class="panel">
+                    <h3>Extrato do Mês (Efetivado)</h3>
+                    <div class="table-container">
+                        <table class="full-table">
+                            <thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th></tr></thead>
+                            <tbody id="dashTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-entradas" class="view hidden">
+                <header><h1>Relatório de Entradas</h1></header>
+                <div class="panel">
+                    <div class="info-bar">Total Recebido: <span class="val-in" id="totalEntradasView">R$ 0,00</span></div>
+                    <table class="full-table"><thead><tr><th>Data</th><th>Descrição</th><th>Valor</th><th>Ações</th></tr></thead><tbody id="entradasTableBody"></tbody></table>
+                </div>
+            </section>
+
+            <section id="view-saidas" class="view hidden">
+                <header><h1>Relatório de Saídas</h1></header>
+                <div class="month-selector dashboard-selector">
+                    <button onclick="changeSaidasMonth(-1)"><i class="ph ph-caret-left"></i></button>
+                    <span id="saidasMonthLabel">Janeiro 2026</span>
+                    <button onclick="changeSaidasMonth(1)"><i class="ph ph-caret-right"></i></button>
+                </div>
+                <div class="panel">
+                    <div class="info-bar">Total Gasto em <span id="lblTotalSaidasMes">...</span>: <span class="val-out" id="totalSaidasView">R$ 0,00</span></div>
+                    <table class="full-table"><thead><tr><th>Data</th><th>Descrição</th><th>Detalhe</th><th>Valor</th><th>Ações</th></tr></thead><tbody id="saidasTableBody"></tbody></table>
+                </div>
+            </section>
+
+            <section id="view-boletos" class="view hidden">
+                <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Data</th>
+                            <th>Progresso</th>
+                            <th>Valor Parc.</th>
+                            <th>Restante</th>
+                            <th>Ações</th> </tr>
+                    </thead>
+                    <header><h1>Meus Boletos / Carnês</h1></header>
+                <div class="cards-grid">
+                    <div class="card"><span>Total Dívida</span><h3 id="boletoTotal" style="color:var(--text-muted)">R$ 0,00</h3></div>
+                    <div class="card"><span>Já Pago</span><h3 id="boletoPago" style="color:var(--green)">R$ 0,00</h3></div>
+                    <div class="card"><span>Restante</span><h3 id="boletoRestante" style="color:var(--red)">R$ 0,00</h3></div>
+                </div>
+                <div class="panel">
+                    <h3>Carnês Ativos</h3>
+                    <table class="full-table"><thead><tr><th>Descrição</th><th>Data</th><th>Progresso</th><th>Valor Parc.</th><th>Restante</th><th>Ações</th></tr></thead><tbody id="boletosTableBody"></tbody></table>
+                </div>
+            </section>
+
+            <section id="view-cartoes" class="view hidden">
+                <header><h1>Meus Cartões</h1><button class="btn-secondary" onclick="openCardModal()">+ Novo Cartão</button></header>
+                <div class="cards-wallet" id="cardsContainer"></div>
+            </section>
+
+            <section id="view-investimentos" class="view hidden">
+                <header><h1>Investimentos</h1></header>
+                <div class="panel">
+                    <div class="invest-summary"><h3>Total Investido: <span class="text-blue" id="totalInvestido">R$ 0,00</span></h3></div>
+                    <table class="full-table"><thead><tr><th>Data</th><th>Ativo/Descrição</th><th>Valor</th><th>Ações</th></tr></thead><tbody id="investimentosTableBody"></tbody></table>
+                </div>
+            </section>
+
+            <section id="view-sobre" class="view hidden">
+                <header><h1>Sobre</h1></header>
+                <div class="about-container">
+                    <div class="panel about-card">
+                        <div class="profile-frame"><img src="img/nos.jpg" alt="Foto" class="profile-pic"></div>
+                        <h2>Paulo Henrique Felipes de Paula</h2>
+                        <p class="role">Criador</p>
+                        <p class="bio">Sistema de gestão financeira pessoal desenvolvido para otimizar o controle de gastos e investimentos.</p>
+                    </div>
+                    <div class="panel contact-card">
+                        <h3>Suporte</h3>
+                        <a href="https://wa.me/5533998544278" target="_blank" class="whatsapp-btn"><i class="ph ph-whatsapp-logo"></i> (33) 9-9854-4278</a>
+                        <hr class="divider">
+                        <h3>Contribuição (Pix)</h3>
+                        <p class="pix-text">Apoie o projeto:</p>
+                        <div class="qr-container"><img src="img/pix.jpg" alt="Pix" class="qr-code"></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div id="modalTransaction" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modalTransaction')">&times;</span>
+            <h2 id="modalTitle">Nova Movimentação</h2>
+            <form id="formTransaction">
+                <input type="hidden" id="editTransId">
+                <div class="input-group"><label>Tipo</label><select id="transType" onchange="toggleFormFields()"><option value="entrada">Entrada</option><option value="saida">Saída</option><option value="investimento">Investimento</option></select></div>
+                <div class="input-group"><label>Descrição</label><input type="text" id="transDesc" required></div>
+                <div class="row"><div class="input-group"><label>Valor Total</label><input type="number" id="transAmount" step="0.01" required></div><div class="input-group"><label>Data</label><input type="date" id="transDate" required></div><div class="input-group"><label>Hora</label><input type="time" id="transTime" required></div></div>
+                <div id="areaSaida" class="hidden">
+                    <div class="input-group">
+                        <label>Pagamento</label>
+                        <select id="transMethod" onchange="togglePaymentDetails()">
+                            <option value="pix">Pix</option>
+                            <option value="dinheiro">Dinheiro</option> <option value="debito">Cartão de Débito</option>
+                            <option value="credito">Cartão de Crédito</option>
+                            <option value="boleto">Boleto / Carnê</option>
+                        </select>
+                    </div>
+                    <div id="areaCartao" class="hidden input-group"><label>Cartão</label><select id="cardSelector"></select></div>
+                    <div id="areaParcelas" class="hidden input-group"><label id="labelParcelas">Qtd</label><input type="number" id="numParcelas" value="1" min="1"></div>
+                </div>
+                <button type="submit" class="btn-primary" id="btnSaveTrans">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+<div id="modalCard" class="modal hidden">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('modalCard')">&times;</span>
+            <h2 id="modalCardTitle">Novo Cartão</h2>
+            <form id="formCard">
+                <input type="hidden" id="editCardId">
+                
+                <div class="input-group">
+                    <label>Nome do Cartão</label>
+                    <input type="text" id="cardName" required>
+                </div>
+                <div class="row">
+                    <div class="input-group">
+                        <label>Limite Total (R$)</label>
+                        <input type="number" id="cardLimit" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="input-group">
+                        <label>Fechamento (Dia)</label>
+                        <input type="number" id="cardClosingDay" max="31" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Vencimento (Dia)</label>
+                        <input type="number" id="cardDueDay" max="31" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Banco</label>
+                    <select id="cardBank">
+                        <option value="nubank">Nubank</option>
+                        <option value="inter">Inter</option>
+                        <option value="bb">Banco do Brasil</option>
+                        <option value="caixa">Caixa</option>
+                        <option value="sicoob">Sicoob</option>
+                        <option value="ita">Itaú</option>
+                        <option value="bradesco">Bradesco</option>
+                        <option value="santander">Santander</option>
+                        <option value="c6">C6 Bank</option>
+                        <option value="sicredi">Sicredi</option>
+                        <option value="pagbank">PagBank</option>
+                        <option value="neon">Neon</option>
+                        <option value="black">Outro (Black)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-secondary" id="btnSaveCard">Salvar</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalCardDetails" class="modal hidden">
+        <div class="modal-content modal-large">
+            <span class="close" onclick="closeModal('modalCardDetails')">&times;</span>
+            <div id="cardDetailsHeader" class="card-details-header"></div>
+            <div class="month-selector"><button onclick="changeCardMonth(-1)"><i class="ph ph-caret-left"></i></button><span id="currentMonthLabel"></span><button onclick="changeCardMonth(1)"><i class="ph ph-caret-right"></i></button></div>
+            <div class="invoice-summary"><div class="invoice-value"><small>Fatura</small><h2 id="invoiceTotal"></h2></div><button id="btnPayInvoice" class="btn-invoice" onclick="payCurrentInvoice()">Pagar</button></div>
+            <div class="table-container list-invoice"><table class="full-table"><thead><tr><th>Data</th><th>Desc</th><th>Parc</th><th>Valor</th><th>Status</th></tr></thead><tbody id="invoiceTableBody"></tbody></table></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
